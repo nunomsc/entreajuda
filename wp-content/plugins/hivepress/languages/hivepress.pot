@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: HivePress 1.8.2\n"
+"Project-Id-Version: HivePress 1.8.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/hivepress\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-05T18:49:37+00:00\n"
+"POT-Creation-Date: 2026-11-20T18:18:57+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: hivepress\n"
@@ -32,7 +32,7 @@ msgid "Multipurpose directory, listing & classifieds plugin."
 msgstr ""
 
 #: includes/blocks/class-listing-hide-toggle.php:31
-#: includes/fields/class-password.php:85
+#: includes/fields/class-password.php:90
 msgid "Hide"
 msgstr ""
 
@@ -222,144 +222,144 @@ msgctxt "field"
 msgid "requires review"
 msgstr ""
 
-#: includes/components/class-attribute.php:1849
+#: includes/components/class-attribute.php:1863
 #: includes/configs/strings.php:220
 msgid "Attributes"
 msgstr ""
 
-#: includes/components/class-attribute.php:1858
+#: includes/components/class-attribute.php:1872
 msgctxt "attribute"
 msgid "Editable"
 msgstr ""
 
-#: includes/components/class-attribute.php:1859
+#: includes/components/class-attribute.php:1873
 msgid "Allow front-end editing"
 msgstr ""
 
-#: includes/components/class-attribute.php:1865
-#: includes/components/class-attribute.php:1901
+#: includes/components/class-attribute.php:1879
+#: includes/components/class-attribute.php:1915
 msgid "Field Type"
-msgstr ""
-
-#: includes/components/class-attribute.php:1880
-msgctxt "attribute"
-msgid "Filterable"
-msgstr ""
-
-#: includes/components/class-attribute.php:1881
-msgid "Display in the filter form"
-msgstr ""
-
-#: includes/components/class-attribute.php:1887
-msgctxt "attribute"
-msgid "Indexable"
-msgstr ""
-
-#: includes/components/class-attribute.php:1888
-msgid "Include in keyword search"
 msgstr ""
 
 #: includes/components/class-attribute.php:1894
 msgctxt "attribute"
-msgid "Sortable"
+msgid "Filterable"
 msgstr ""
 
 #: includes/components/class-attribute.php:1895
+msgid "Display in the filter form"
+msgstr ""
+
+#: includes/components/class-attribute.php:1901
+msgctxt "attribute"
+msgid "Indexable"
+msgstr ""
+
+#: includes/components/class-attribute.php:1902
+msgid "Include in keyword search"
+msgstr ""
+
+#: includes/components/class-attribute.php:1908
+msgctxt "attribute"
+msgid "Sortable"
+msgstr ""
+
+#: includes/components/class-attribute.php:1909
 msgid "Display as a sorting option"
 msgstr ""
 
-#: includes/components/class-attribute.php:1915
+#: includes/components/class-attribute.php:1929
 msgid "Areas"
 msgstr ""
 
-#: includes/components/class-attribute.php:1916
+#: includes/components/class-attribute.php:1930
 msgid "Choose the template areas where you want to display this attribute."
 msgstr ""
 
-#: includes/components/class-attribute.php:1922
-#: includes/components/class-attribute.php:1923
-#: includes/components/class-attribute.php:1924
+#: includes/components/class-attribute.php:1936
+#: includes/components/class-attribute.php:1937
+#: includes/components/class-attribute.php:1938
 msgid "Block"
 msgstr ""
 
-#: includes/components/class-attribute.php:1922
-#: includes/components/class-attribute.php:1925
+#: includes/components/class-attribute.php:1936
+#: includes/components/class-attribute.php:1939
 msgctxt "area"
 msgid "primary"
 msgstr ""
 
-#: includes/components/class-attribute.php:1923
-#: includes/components/class-attribute.php:1926
+#: includes/components/class-attribute.php:1937
+#: includes/components/class-attribute.php:1940
 msgctxt "area"
 msgid "secondary"
 msgstr ""
 
-#: includes/components/class-attribute.php:1924
-#: includes/components/class-attribute.php:1927
+#: includes/components/class-attribute.php:1938
+#: includes/components/class-attribute.php:1941
 msgctxt "area"
 msgid "ternary"
 msgstr ""
 
-#: includes/components/class-attribute.php:1925
-#: includes/components/class-attribute.php:1926
-#: includes/components/class-attribute.php:1927
+#: includes/components/class-attribute.php:1939
+#: includes/components/class-attribute.php:1940
+#: includes/components/class-attribute.php:1941
 msgid "Page"
 msgstr ""
 
-#: includes/components/class-attribute.php:1933
+#: includes/components/class-attribute.php:1947
 msgid "Choose an icon for this attribute to include in the display format with the %icon% token."
 msgstr ""
 
-#: includes/components/class-attribute.php:1941
+#: includes/components/class-attribute.php:1955
 msgid "Format"
 msgstr ""
 
-#: includes/components/class-attribute.php:1942
+#: includes/components/class-attribute.php:1956
 msgid "Set the attribute display format."
 msgstr ""
 
-#: includes/components/class-attribute.php:1959
+#: includes/components/class-attribute.php:1973
 msgid "Choose an icon to include in the display format with the %icon% token."
 msgstr ""
 
-#: includes/components/class-attribute.php:1966
+#: includes/components/class-attribute.php:1980
 #: includes/configs/meta-boxes.php:131
 msgctxt "sort priority"
 msgid "Order"
 msgstr ""
 
-#: includes/components/class-attribute.php:2024
+#: includes/components/class-attribute.php:2038
 msgctxt "attribute"
 msgid "Synced"
 msgstr ""
 
-#: includes/components/class-attribute.php:2025
+#: includes/components/class-attribute.php:2039
 msgid "Sync with the vendor field"
 msgstr ""
 
-#: includes/components/class-attribute.php:2026
+#: includes/components/class-attribute.php:2040
 msgid "Check this option to sync the value with the vendor field of the same name."
 msgstr ""
 
-#: includes/components/class-attribute.php:2032
+#: includes/components/class-attribute.php:2046
 msgctxt "attribute"
 msgid "Moderated"
 msgstr ""
 
-#: includes/components/class-attribute.php:2033
+#: includes/components/class-attribute.php:2047
 msgid "Manually approve changes"
 msgstr ""
 
-#: includes/components/class-attribute.php:2040
+#: includes/components/class-attribute.php:2054
 msgctxt "attribute"
 msgid "Related"
 msgstr ""
 
-#: includes/components/class-attribute.php:2041
+#: includes/components/class-attribute.php:2055
 msgid "Include in related criteria"
 msgstr ""
 
-#: includes/components/class-attribute.php:2042
+#: includes/components/class-attribute.php:2056
 msgid "Check this option if you want this attribute to determine related listings."
 msgstr ""
 
@@ -1969,7 +1969,7 @@ msgstr ""
 msgid "\"%1$s\" can't be greater than %2$s."
 msgstr ""
 
-#: includes/fields/class-password.php:85
+#: includes/fields/class-password.php:90
 msgid "Show"
 msgstr ""
 
