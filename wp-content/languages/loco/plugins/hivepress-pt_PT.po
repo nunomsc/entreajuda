@@ -10,12 +10,12 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-10-21T17:40:12+00:00\n"
-"PO-Revision-Date: 2026-11-17 12:14+0000\n"
+"PO-Revision-Date: 2026-12-03 11:23+0000\n"
 "X-Generator: Loco https://localise.biz/\n"
 "X-Domain: hivepress\n"
 "Language: pt_PT\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Loco-Version: 2.8.10; wp-7.1.4; php-8.2.29"
+"X-Loco-Version: 2.8.10; wp-7.1.5; php-8.2.29"
 
 #. translators: 1: field label, 2: date.
 #: includes/fields/class-date.php:340
@@ -237,7 +237,7 @@ msgstr ""
 
 #: templates/user/register/user-login-link.php:5
 msgid "Already have an account?"
-msgstr ""
+msgstr "Já tem uma conta?"
 
 #: includes/configs/strings.php:75
 msgid "API Key"
@@ -643,7 +643,7 @@ msgstr ""
 
 #: templates/user/login/user-register-link.php:7
 msgid "Don't have an account yet?"
-msgstr ""
+msgstr "Ainda não tem uma conta?"
 
 #: includes/fields/class-attachment-upload.php:387
 #: includes/fields/class-attachment-upload.php:389
@@ -842,7 +842,7 @@ msgstr ""
 
 #: templates/user/login/user-password-request-link.php:5
 msgid "Forgot password?"
-msgstr ""
+msgstr "Esqueceu-se da sua senha?"
 
 #: includes/configs/strings.php:59
 msgid "Form"
@@ -911,6 +911,8 @@ msgid ""
 "Hi, %user_name%! Please click on the following link to set a new password: "
 "%password_reset_url%"
 msgstr ""
+"Olá, %user_name%! Clique no link a seguir para definir uma nova senha: "
+"%password_reset_url%"
 
 #: includes/emails/class-user-email-verify.php:48
 #, php-format
@@ -1299,7 +1301,7 @@ msgstr ""
 #: includes/forms/class-user-password-reset.php:50
 #: includes/forms/class-user-update.php:68
 msgid "New Password"
-msgstr "Nova Password"
+msgstr "Nova Senha"
 
 #: includes/fields/class-checkbox.php:98
 msgid "No"
@@ -1439,7 +1441,7 @@ msgstr ""
 
 #: includes/models/class-user.php:63
 msgid "Password"
-msgstr ""
+msgstr "Senha"
 
 #: includes/controllers/class-user.php:758
 msgid "Password is incorrect."
@@ -1448,19 +1450,19 @@ msgstr ""
 #: includes/emails/class-user-password-request.php:28
 #: includes/emails/class-user-password-request.php:47
 msgid "Password Reset"
-msgstr ""
+msgstr "Redefinição de senha"
 
 #: includes/forms/class-user-password-request.php:46
 msgid "Password reset email has been sent."
-msgstr ""
+msgstr "O e-mail para redefinição de senha foi enviado."
 
 #: includes/controllers/class-user.php:592
 msgid "Password reset key is expired or invalid."
-msgstr ""
+msgstr "A chave de redefinição de senha expirou ou é inválida."
 
 #: templates/user/password-reset/user-password-reset-message.php:5
 msgid "Password reset link is expired or invalid."
-msgstr ""
+msgstr "O link para redefinição de senha expirou ou é inválido."
 
 #: includes/configs/strings.php:71
 msgid "Performance"
@@ -1514,6 +1516,8 @@ msgid ""
 "Please enter your username or email address, you will receive a link to "
 "create a new password via email."
 msgstr ""
+"Insira seu nome de usuário ou endereço de e-mail; você receberá um link por "
+"e-mail para criar uma nova senha."
 
 #: includes/forms/class-plugin-deactivate.php:28
 msgid ""
@@ -1638,7 +1642,7 @@ msgstr ""
 #: includes/forms/class-user-register.php:69
 #: templates/user/login/user-register-link.php:7
 msgid "Register"
-msgstr ""
+msgstr "Registar-se"
 
 #: includes/forms/class-user-register.php:28
 msgid "Register User"
@@ -1704,7 +1708,7 @@ msgstr ""
 #: includes/templates/class-user-password-reset-page.php:28
 #: templates/user/password-reset/user-password-reset-message.php:6
 msgid "Reset Password"
-msgstr ""
+msgstr "Redefinir senha"
 
 #: includes/configs/settings.php:400
 msgid "Restrict access to the WordPress back-end"
@@ -1822,7 +1826,7 @@ msgstr ""
 
 #: includes/forms/class-user-password-request.php:64
 msgid "Send Email"
-msgstr ""
+msgstr "Enviar e-mail"
 
 #: includes/configs/strings.php:181
 msgid "Set a date on which the listing will expire."
@@ -2135,6 +2139,8 @@ msgstr ""
 #: includes/emails/class-user-password-request.php:29
 msgid "This email is sent to users when a password reset is requested."
 msgstr ""
+"Este e-mail é enviado aos usuários quando uma redefinição de senha é "
+"solicitada."
 
 #: includes/emails/class-user-email-verify.php:29
 msgid "This email is sent to users when email verification is required."
@@ -2259,7 +2265,7 @@ msgstr ""
 #: includes/forms/class-user-login.php:51
 #: includes/forms/class-user-password-request.php:51
 msgid "Username or Email"
-msgstr ""
+msgstr "Nome de usuário ou e-mail"
 
 #: includes/controllers/class-user.php:455
 #: includes/controllers/class-user.php:462
