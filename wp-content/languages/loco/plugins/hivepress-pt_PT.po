@@ -10,12 +10,12 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-10-21T17:40:12+00:00\n"
-"PO-Revision-Date: 2026-12-03 11:23+0000\n"
+"PO-Revision-Date: 2026-12-04 14:45+0000\n"
 "X-Generator: Loco https://localise.biz/\n"
 "X-Domain: hivepress\n"
 "Language: pt_PT\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Loco-Version: 2.8.10; wp-7.1.5; php-8.2.29"
+"X-Loco-Version: 2.8.10; wp-7.1.5; php-8.5.13"
 
 #. translators: 1: field label, 2: date.
 #: includes/fields/class-date.php:340
@@ -378,7 +378,7 @@ msgstr ""
 
 #: includes/configs/strings.php:207
 msgid "Category"
-msgstr ""
+msgstr "Categoria"
 
 #: includes/fields/class-image-size.php:92
 #: includes/fields/class-image-size.php:105
@@ -587,7 +587,7 @@ msgstr ""
 
 #: includes/configs/strings.php:42
 msgid "Description"
-msgstr ""
+msgstr "Descrição"
 
 #: includes/configs/strings.php:43
 msgid "Details"
@@ -994,12 +994,12 @@ msgstr ""
 
 #: includes/configs/strings.php:33
 msgid "Images"
-msgstr ""
+msgstr "Imagens"
 
 #: includes/configs/strings.php:106
 msgctxt "imperative"
 msgid "Add Details"
-msgstr ""
+msgstr "Adicionar detalhes"
 
 #: includes/controllers/class-listing.php:194
 #: includes/controllers/class-vendor.php:71
@@ -1807,7 +1807,7 @@ msgstr "Selecionar imagem"
 
 #: includes/configs/strings.php:40
 msgid "Select Images"
-msgstr ""
+msgstr "Selecionar imagens"
 
 #: includes/fields/class-phone.php:63
 msgid "Select the country calling code displayed by default."
@@ -2018,7 +2018,7 @@ msgstr ""
 
 #: includes/configs/strings.php:146
 msgid "Submit Listing"
-msgstr ""
+msgstr "Enviar anúncio"
 
 #: includes/templates/class-user-view-page.php:59
 #: includes/templates/class-vendor-view-page.php:59
@@ -2168,7 +2168,7 @@ msgstr ""
 
 #: includes/configs/strings.php:26
 msgid "Title"
-msgstr ""
+msgstr "Título"
 
 #: includes/components/class-router.php:484
 msgid "Too many requests, please try again later."
