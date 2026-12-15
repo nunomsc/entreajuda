@@ -7,7 +7,6 @@ use IXR_Error;
 use LLAR\Core\Digest\DigestDispatcher;
 use LLAR\Core\Digest\DigestRetriesController;
 use LLAR\Core\Digest\DigestScheduler;
-use LLAR\Core\Digest\DigestStorage;
 use LLAR\Core\Digest\DigestUiController;
 use LLAR\Core\Http\Http;
 use LLAR\Core\Dashboard\DashboardRiskRenderer;
@@ -25,6 +24,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class LimitLoginAttempts implements OptionsPageUriProvider {
 
+	/**
+	 * Cookie the leave-review script sets before the option is persisted.
+	 */
+	const REVIEW_NOTICE_COOKIE = 'llar_review_notice_shown';
 
 	/**
 	 * Admin options page slug
@@ -212,6 +215,7 @@ class LimitLoginAttempts implements OptionsPageUriProvider {
 	 */
 	public static function reset_request_guards() {
 		LocalLockoutManager::reset_failed_login_recorded_in_request();
+		LoginAuthenticationHandler::reset_request_login();
 		MfaFlowLoginHandler::reset_handshake_guard();
 
 		if ( self::$instance ) {
@@ -618,7 +622,8 @@ class LimitLoginAttempts implements OptionsPageUriProvider {
 		if ( 'custom' === Config::get( Config::OPTION_ACTIVE_APP ) && self::$cloud_app ) {
 			return;
 		}
-		if ( ! empty( Config::get( 'app_setup_code' ) ) ) {
+		$setup_code = Config::get( 'app_setup_code' );
+		if ( ! empty( $setup_code ) ) {
 			return;
 		}
 		wp_safe_redirect( $this->get_options_page_uri( 'dashboard' ) );
@@ -663,6 +668,10 @@ class LimitLoginAttempts implements OptionsPageUriProvider {
 		// Setup default plugin options // phpcs:ignore Squiz.PHP.CommentedOutCode -- prose comment, not commented-out code.
 		//$this->sanitize_options();
 
+		// Must run before admin_menu builds titles (admin_init is too late).
+		add_action( 'admin_menu', array( $this, 'mark_extensions_seen' ), 1 );
+		add_action( 'network_admin_menu', array( $this, 'mark_extensions_seen' ), 1 );
+
 		add_action( 'wp_login_failed', array( $this, 'limit_login_failed' ), 10, 2 );
 		add_filter( 'wp_authenticate_user', array( $this, 'wp_authenticate_user' ), 99999, 2 );
 		add_action( 'wp_login', array( $this, 'limit_login_success' ), 10, 2 );
@@ -678,6 +687,7 @@ class LimitLoginAttempts implements OptionsPageUriProvider {
 			add_action( 'network_admin_menu', array( $this, 'network_admin_menu' ) );
 
 			add_action( 'network_admin_menu', array( $this, 'network_setting_menu_mc_exhausted_icon' ), 11 );
+			add_action( 'network_admin_menu', array( $this, 'network_setting_menu_extensions_alert_icon' ), 11 );
 
 			if ( Config::get( 'show_warning_badge' ) ) {
 				add_action( 'network_admin_menu', array( $this, 'network_setting_menu_alert_icon' ) );
@@ -688,6 +698,7 @@ class LimitLoginAttempts implements OptionsPageUriProvider {
 			add_action( 'admin_menu', array( $this, 'admin_menu' ) );
 
 			add_action( 'admin_menu', array( $this, 'setting_menu_mc_exhausted_icon' ), 11 );
+			add_action( 'admin_menu', array( $this, 'setting_menu_extensions_alert_icon' ), 11 );
 
 			if ( Config::get( 'show_top_bar_menu_item' ) ) {
 				add_action( 'admin_bar_menu', array( $this, 'admin_bar_menu' ), 999 );
@@ -731,7 +742,7 @@ class LimitLoginAttempts implements OptionsPageUriProvider {
 
 		// MFA flow callback: llar_mfa=1&token=...&code=... // phpcs:ignore Squiz.PHP.CommentedOutCode -- query-string documentation, not commented-out code.
 		add_action( 'init', array( $this, 'mfa_flow_callback' ), 1 );
-		add_action( 'init', array( DigestStorage::class, 'register_post_type' ) );
+		add_action( 'init', array( 'LLAR\Core\Digest\DigestStorage', 'register_post_type' ) );
 		add_filter( 'query_vars', array( $this, 'add_mfa_flow_query_var' ) );
 		MfaRestApi::register();
 
@@ -779,8 +790,9 @@ class LimitLoginAttempts implements OptionsPageUriProvider {
 	}
 
 	public function login_page_render_js() {
-		if ( true === LoginFlowTransientStore::get( 'llar_user_is_whitelisted', false ) ) {
-			LoginFlowTransientStore::merge( array( 'llar_user_is_whitelisted' => null ) );
+		// Never render the attempts-left counter for allowlisted logins.
+		$render_login = isset( $_REQUEST['log'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['log'] ) ) : '';
+		if ( $this->local_lockout->is_login_allowlisted( $render_login ) ) {
 			return;
 		}
 		global $limit_login_just_lockedout, $limit_login_nonempty_credentials, $um_limit_login_failed;
@@ -908,7 +920,8 @@ class LimitLoginAttempts implements OptionsPageUriProvider {
 
 		if ( Config::get( Config::OPTION_ACTIVE_APP ) === 'local' ) {
 
-			if ( empty( Config::get( 'app_setup_code' ) ) ) {
+			$setup_code = Config::get( 'app_setup_code' );
+			if ( empty( $setup_code ) ) {
 
 				// No email in the fallback href — the trial start popup collects
 				// the email + consent right before leaving the site.
@@ -1152,6 +1165,13 @@ class LimitLoginAttempts implements OptionsPageUriProvider {
 	}
 
 	/**
+	 * Mark curated Extensions as seen for the current admin (see AdminUiController).
+	 */
+	public function mark_extensions_seen() {
+		$this->admin_ui->mark_extensions_seen();
+	}
+
+	/**
 	 * Add network admin options page
 	 */
 	public function network_admin_menu() {
@@ -1168,6 +1188,12 @@ class LimitLoginAttempts implements OptionsPageUriProvider {
 	}
 	public function network_setting_menu_mc_exhausted_icon() {
 		$this->admin_ui->network_setting_menu_mc_exhausted_icon();
+	}
+	public function setting_menu_extensions_alert_icon() {
+		$this->admin_ui->setting_menu_extensions_alert_icon();
+	}
+	public function network_setting_menu_extensions_alert_icon() {
+		$this->admin_ui->network_setting_menu_extensions_alert_icon();
 	}
 	/**
 	 * Get the correct options page URI
@@ -1843,7 +1869,7 @@ class LimitLoginAttempts implements OptionsPageUriProvider {
 			array(
 				'ajaxUrl'    => admin_url( 'admin-ajax.php' ),
 				'nonce'      => wp_create_nonce( 'llar-dismiss-review' ),
-				'cookieName' => 'llar_review_notice_shown',
+				'cookieName' => self::REVIEW_NOTICE_COOKIE,
 			)
 		);
 	}
@@ -1857,15 +1883,23 @@ class LimitLoginAttempts implements OptionsPageUriProvider {
 	 * Config state and the dismiss script is not enqueued on the very load
 	 * that consumes the cookie.
 	 *
+	 * admin-ajax.php fires the same hook for any action, with no login, and
+	 * headers are already sent. Without a capability check that request
+	 * would hide the notice site-wide and could not clear the cookie.
+	 *
 	 * @return void
 	 */
 	public function consume_review_notice_cookie() {
-		if ( ! isset( $_COOKIE['llar_review_notice_shown'] ) ) {
+		if ( ! $this->has_capability ) {
+			return;
+		}
+
+		if ( ! isset( $_COOKIE[ self::REVIEW_NOTICE_COOKIE ] ) ) {
 			return;
 		}
 		Config::update( 'review_notice_shown', true );
 		if ( ! headers_sent() ) {
-			setcookie( 'llar_review_notice_shown', '', time() - 3600, '/' );
+			setcookie( self::REVIEW_NOTICE_COOKIE, '', time() - 3600, '/' );
 		}
 	}
 
