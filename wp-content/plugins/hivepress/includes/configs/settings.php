@@ -86,10 +86,11 @@ return [
 					],
 
 					'listing_enable_image_preview'     => [
-						'label'   => hivepress()->translator->get_string( 'images' ),
-						'caption' => esc_html__( 'Enable gallery preview', 'hivepress' ),
-						'type'    => 'checkbox',
-						'_order'  => 70,
+						'label'       => hivepress()->translator->get_string( 'images' ),
+						'caption'     => esc_html__( 'Enable gallery preview', 'hivepress' ),
+						'description' => esc_html__( 'Check this option to allow browsing images in search results without opening the page.', 'hivepress' ),
+						'type'        => 'checkbox',
+						'_order'      => 70,
 					],
 
 					'listing_enable_image_zoom'        => [
@@ -242,6 +243,7 @@ return [
 
 					'vendor_display_name'      => [
 						'label'       => esc_html_x( 'Display Name', 'noun', 'hivepress' ),
+						'description' => esc_html__( 'Choose a vendor attribute to display as the vendor name instead of the user name.', 'hivepress' ),
 						'placeholder' => esc_html__( 'User Name', 'hivepress' ),
 						'type'        => 'select',
 						'options'     => 'posts',
@@ -291,10 +293,11 @@ return [
 
 				'fields' => [
 					'vendor_enable_registration' => [
-						'label'   => esc_html__( 'Registration', 'hivepress' ),
-						'caption' => esc_html__( 'Allow direct registration', 'hivepress' ),
-						'type'    => 'checkbox',
-						'_order'  => 10,
+						'label'       => esc_html__( 'Registration', 'hivepress' ),
+						'caption'     => esc_html__( 'Allow direct registration', 'hivepress' ),
+						'description' => esc_html__( 'Check this option to allow users to register as vendors without adding a listing first.', 'hivepress' ),
+						'type'        => 'checkbox',
+						'_order'      => 10,
 					],
 				],
 			],
@@ -410,6 +413,44 @@ return [
 						'default' => true,
 						'_parent' => 'user_enable_registration',
 						'_order'  => 60,
+					],
+				],
+			],
+		],
+	],
+
+	'general'      => [
+		'title'    => hivepress()->translator->get_string( 'general_plural' ),
+		'_order'   => 995,
+
+		'sections' => [
+			'performance' => [
+				'title'  => hivepress()->translator->get_string( 'performance' ),
+				'_order' => 100,
+
+				'fields' => [
+					'enable_cache' => [
+						'label'       => esc_html__( 'Cache', 'hivepress' ),
+						'caption'     => esc_html__( 'Enable caching', 'hivepress' ),
+						'description' => esc_html__( 'Check this option to cache query results and other HivePress data for better performance.', 'hivepress' ),
+						'type'        => 'checkbox',
+						'default'     => true,
+						'_order'      => 10,
+					],
+				],
+			],
+
+			'search'      => [
+				'title'  => hivepress()->translator->get_string( 'search_noun' ),
+				'_order' => 10,
+
+				'fields' => [
+					'enable_ajax_search' => [
+						'label'   => hivepress()->translator->get_string( 'filter_form' ),
+						'caption' => esc_html__( 'Apply search filters automatically', 'hivepress' ),
+						'type'    => 'checkbox',
+						'default' => true,
+						'_order'  => 10,
 					],
 				],
 			],

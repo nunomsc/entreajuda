@@ -40,8 +40,14 @@ final class Attribute extends Component {
 		$args = hp\merge_arrays(
 			[
 				'models' => [
-					'listing' => [],
-					'vendor'  => [],
+					'listing' => [
+						'searchable' => true,
+					],
+
+					'vendor'  => [
+						'searchable' => true,
+					],
+
 					'user'    => [],
 				],
 			],
@@ -476,12 +482,20 @@ final class Attribute extends Component {
 
 		foreach ( $this->get_models() as $model ) {
 
-			// Set defaults.
-			$this->models[ $model ]['searchable'] = true;
+			// @deprecated since version 1.8.5.
+			if ( 'request' === $model && ! isset( $this->models[ $model ]['searchable'] ) ) {
+				$this->models[ $model ]['searchable'] = true;
+			}
 
-			// @todo check post type config instead.
-			if ( ! in_array( $model, [ 'listing', 'vendor', 'request' ] ) ) {
+			// Set defaults.
+			if ( ! isset( $this->models[ $model ]['searchable'] ) ) {
 				$this->models[ $model ]['searchable'] = false;
+			}
+
+			if ( $this->models[ $model ]['searchable'] ) {
+
+				// Set template meta.
+				add_filter( 'hivepress/v1/templates/' . $model . 's_view_page/meta', [ $this, 'set_template_meta' ], 1 );
 			}
 
 			// Add block settings.
@@ -946,6 +960,18 @@ final class Attribute extends Component {
 	}
 
 	/**
+	 * Sets template meta.
+	 *
+	 * @param array $meta Template meta.
+	 * @return array
+	 */
+	public function set_template_meta( $meta ) {
+		$meta['renderable'] = true;
+
+		return $meta;
+	}
+
+	/**
 	 * Adds block settings.
 	 *
 	 * @param array $meta Block meta.
@@ -960,7 +986,7 @@ final class Attribute extends Component {
 		foreach ( $attributes as $attribute_name => $attribute_args ) {
 
 			// @todo remove type check when supported.
-			if ( ( $attribute_args['searchable'] || $attribute_args['filterable'] ) && ! isset( $meta['settings'][ $attribute_name ] ) && in_array( $attribute_args['search_field']['type'], [ 'text', 'number', 'select', 'checkbox' ] ) ) {
+			if ( ( $attribute_args['searchable'] || $attribute_args['filterable'] ) && ! isset( $meta['settings'][ $attribute_name ] ) && in_array( $attribute_args['search_field']['type'], [ 'text', 'number', 'date', 'select', 'radio', 'checkbox' ] ) ) {
 				$meta['settings'][ $attribute_name ] = $attribute_args['search_field'];
 			}
 		}
@@ -1438,6 +1464,20 @@ final class Attribute extends Component {
 				$form_args['fields']['_category']['_order']       = 30;
 			} elseif ( 'filter' === $form_context ) {
 				$form_args['fields']['_category']['display_type'] = 'hidden';
+			}
+		}
+
+		// Set render settings.
+		if ( ! empty( $this->models[ $model ]['searchable'] ) && get_option( 'hp_enable_ajax_search' ) ) {
+			$form_args['attributes']['data-render'] = wp_json_encode(
+				[
+					'block' => 'page_container',
+					'event' => 'submit',
+				]
+			);
+
+			if ( 'filter' === $form_context ) {
+				$form_args['attributes']['data-autosubmit'] = 'true';
 			}
 		}
 
@@ -2043,11 +2083,12 @@ final class Attribute extends Component {
 							];
 
 							$meta_box['fields']['moderated'] = [
-								'label'   => esc_html_x( 'Moderated', 'attribute', 'hivepress' ),
-								'caption' => esc_html__( 'Manually approve changes', 'hivepress' ),
-								'type'    => 'checkbox',
-								'_parent' => 'editable',
-								'_order'  => 30,
+								'label'       => esc_html_x( 'Moderated', 'attribute', 'hivepress' ),
+								'caption'     => esc_html__( 'Manually approve changes', 'hivepress' ),
+								'description' => esc_html__( 'Check this option to send the entry for review each time the attribute value is changed.', 'hivepress' ),
+								'type'        => 'checkbox',
+								'_parent'     => 'editable',
+								'_order'      => 30,
 							];
 						} elseif ( 'attribute_display' === $meta_box_name ) {
 							$meta_box['fields']['related'] = [
@@ -2200,24 +2241,41 @@ final class Attribute extends Component {
 	 */
 	public function set_search_query( $query ) {
 
+		// Get search parameters.
+		$search_params     = $query->get( 'hp_search_params' );
+		$has_search_params = is_array( $search_params );
+
 		// Check query.
-		if ( ! $query->is_main_query() && ! $query->get( 'hp_main' ) ) {
+		if ( ! $query->is_main_query() && ! $query->get( 'hp_main' ) && ! $has_search_params ) {
 			return;
 		}
 
 		// Get model.
 		$model = null;
 
-		foreach ( $this->get_models( 'post' ) as $model_name ) {
-			if ( is_post_type_archive( hp\prefix( $model_name ) ) || $this->get_term_id( $model_name ) ) {
-				$model = $model_name;
+		if ( $has_search_params ) {
+			$model = hp\unprefix( $query->get( 'post_type' ) );
 
-				break;
+			if ( ! is_string( $model ) || ! in_array( $model, $this->get_models( 'post' ), true ) ) {
+				return;
 			}
-		}
 
-		if ( empty( $model ) ) {
-			return;
+			// Enable query filters.
+			$query->set( 'suppress_filters', false );
+		} else {
+			foreach ( $this->get_models( 'post' ) as $model_name ) {
+				if ( is_post_type_archive( hp\prefix( $model_name ) ) || $this->get_term_id( $model_name ) ) {
+					$model = $model_name;
+
+					break;
+				}
+			}
+
+			if ( empty( $model ) ) {
+				return;
+			}
+
+			$search_params = $_GET; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Filters the search query by the request values, nothing is saved.
 		}
 
 		if ( $query->is_main_query() ) {
@@ -2241,29 +2299,31 @@ final class Attribute extends Component {
 
 		if ( $query->is_main_query() ) {
 			$category_id = $this->get_category_id( $model );
+		} elseif ( $has_search_params ) {
+			$category_id = absint( hp\get_array_value( $search_params, '_category' ) );
+		}
 
-			if ( $category_id ) {
+		if ( $category_id ) {
 
-				// Set category ID.
+			// Set category ID.
+			$tax_query[] = [
+				[
+					'taxonomy' => hp\prefix( $this->get_category_model( $model ) ),
+					'terms'    => $category_id,
+				],
+			];
+		} elseif ( $query->is_main_query() ) {
+
+			// Set term ID.
+			$term_id = $this->get_term_id( $model );
+
+			if ( $term_id ) {
 				$tax_query[] = [
 					[
-						'taxonomy' => hp\prefix( $this->get_category_model( $model ) ),
-						'terms'    => $category_id,
+						'taxonomy' => get_queried_object()->taxonomy,
+						'terms'    => $term_id,
 					],
 				];
-			} else {
-
-				// Set term ID.
-				$term_id = $this->get_term_id( $model );
-
-				if ( $term_id ) {
-					$tax_query[] = [
-						[
-							'taxonomy' => get_queried_object()->taxonomy,
-							'terms'    => $term_id,
-						],
-					];
-				}
 			}
 		}
 
@@ -2279,7 +2339,7 @@ final class Attribute extends Component {
 			if ( $sort_form ) {
 
 				// Set form values.
-				$sort_form->set_values( $_GET, true ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Sets the sorting form values from the query, nothing is saved.
+				$sort_form->set_values( $search_params, true );
 
 				if ( $sort_form->validate() ) {
 
@@ -2348,11 +2408,14 @@ final class Attribute extends Component {
 			}
 		}
 
+		// Check search.
+		$is_search = $query->is_search() || $has_search_params;
+
 		// Filter results.
-		if ( $query->is_search() ) {
+		if ( $is_search ) {
 
 			// Get attribute fields.
-			$attribute_fields = $this->get_attribute_fields( $model, $_GET ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Filters the search query by attribute values, nothing is saved.
+			$attribute_fields = $this->get_attribute_fields( $model, $search_params );
 
 			// Get query arguments.
 			$query_args = $this->get_query_args( $attribute_fields );
@@ -2373,16 +2436,17 @@ final class Attribute extends Component {
 		 */
 		do_action( 'hivepress/v1/models/' . $model . '/query', $query );
 
-		if ( $query->is_search() ) {
+		if ( $is_search ) {
 
 			/**
-			 * Fires when models are being searched. The dynamic part of the hook refers to the model name (e.g. `listing`, `vendor`).
+			 * Fires when models are being searched (e.g. if the search form is submitted). With this hook, you can add custom search criteria to the query. The dynamic part of the hook refers to the model name (e.g. `listing`, `vendor`).
 			 *
 			 * @hook hivepress/v1/models/{model_name}/search
 			 * @param {WP_Query} $query Query object.
-			 * @param {array} $fields Search fields.
+			 * @param {array} $fields Attribute fields with valid search values.
+			 * @param {array} $params Search parameters, not sanitized (e.g. from the search URL).
 			 */
-			do_action( 'hivepress/v1/models/' . $model . '/search', $query, $attribute_fields );
+			do_action( 'hivepress/v1/models/' . $model . '/search', $query, $attribute_fields, $search_params );
 		}
 
 		if ( $query->is_main_query() ) {
